@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "This song has no songwriters. Save anyway?"
     },
+    "missingSongwriters": {
+      "title": "No songwriters added",
+      "description": "Spicy Lyrics doesn't accept TTML files without songwriters. Add at least one in the metadata before you submit.",
+      "exportAnyway": "Export anyway",
+      "goBack": "Go back"
+    },
     "newProject": {
       "title": "Create a new project?",
       "description": "You have unsaved changes. If you proceed, these changes will be lost. Are you sure you want to create a new project?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, one {# file was left out} other {# files were left out}}: open one lyric file, one song and its vocals.",
+    "whichIsVocals": {
+      "title": "Which one is the vocals?",
+      "description": "The other file is loaded as the song.",
+      "oneTitle": "Is this the vocals?",
+      "oneDescription": "{name} is as long as the open song.",
+      "replace": "Replace the song",
+      "add": "Add as vocals"
+    },
     "createProjectPrompt": {
       "title": "Create a project?",
       "description": "Keep the audio and lyrics together in a project folder.",

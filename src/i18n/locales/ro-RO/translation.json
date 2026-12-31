@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "Melodia nu are compozitori. Salvezi oricum?"
     },
+    "missingSongwriters": {
+      "title": "Niciun compozitor adăugat",
+      "description": "Spicy Lyrics nu acceptă fișiere TTML fără compozitori. Adaugă cel puțin unul în metadate înainte de trimitere.",
+      "exportAnyway": "Exportă oricum",
+      "goBack": "Înapoi"
+    },
     "newProject": {
       "title": "Creezi un proiect nou?",
       "description": "Ai modificări nesalvate. Dacă continui, acestea se vor pierde. Sigur vrei să creezi un proiect nou?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, one {# fișier a fost omis} few {# fișiere au fost omise} other {# de fișiere au fost omise}}: deschide un fișier cu versuri, o melodie și vocea ei.",
+    "whichIsVocals": {
+      "title": "Care fișier conține vocea?",
+      "description": "Celălalt fișier se încarcă drept melodie.",
+      "oneTitle": "Aceasta este vocea?",
+      "oneDescription": "{name} are aceeași durată cu melodia deschisă.",
+      "replace": "Înlocuiește melodia",
+      "add": "Adaugă ca voce"
+    },
     "createProjectPrompt": {
       "title": "Creezi un proiect?",
       "description": "Păstrează sunetul și versurile împreună într-un folder de proiect.",

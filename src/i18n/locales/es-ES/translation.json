@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "Esta canción no tiene compositores. ¿Guardar igualmente?"
     },
+    "missingSongwriters": {
+      "title": "Faltan los compositores",
+      "description": "Spicy Lyrics no acepta archivos TTML sin compositores. Añade al menos uno en los metadatos antes de enviarlo.",
+      "exportAnyway": "Exportar de todos modos",
+      "goBack": "Volver"
+    },
     "newProject": {
       "title": "¿Crear un proyecto nuevo?",
       "description": "Tienes cambios sin guardar. Si continúas, se perderán. ¿Seguro que quieres crear un proyecto nuevo?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, one {Se omitió # archivo} many {Se omitieron # archivos} other {Se omitieron # archivos}}: abre un archivo de letra, una canción y sus voces.",
+    "whichIsVocals": {
+      "title": "¿Qué archivo contiene las voces?",
+      "description": "El otro archivo se carga como la canción.",
+      "oneTitle": "¿Son estas las voces?",
+      "oneDescription": "{name} dura lo mismo que la canción abierta.",
+      "replace": "Reemplazar la canción",
+      "add": "Añadir como voces"
+    },
     "createProjectPrompt": {
       "title": "¿Crear un proyecto?",
       "description": "Guarda el audio y la letra juntos en una carpeta de proyecto.",

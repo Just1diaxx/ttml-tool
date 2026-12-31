@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "Nie podano autorów utworu. Zapisać mimo to?"
     },
+    "missingSongwriters": {
+      "title": "Nie dodano autorów utworu",
+      "description": "Spicy Lyrics nie przyjmuje plików TTML bez autorów utworu. Przed wysłaniem dodaj co najmniej jednego w metadanych.",
+      "exportAnyway": "Eksportuj mimo to",
+      "goBack": "Wróć"
+    },
     "newProject": {
       "title": "Utworzyć nowy projekt?",
       "description": "Masz niezapisane zmiany. Jeśli kontynuujesz, zostaną utracone. Czy na pewno chcesz utworzyć nowy projekt?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, one {Pominięto # plik} few {Pominięto # pliki} many {Pominięto # plików} other {Pominięto # pliku}}: otwieraj jeden plik z tekstem, jeden utwór i jego wokal.",
+    "whichIsVocals": {
+      "title": "Który plik to wokal?",
+      "description": "Drugi plik zostanie wczytany jako utwór.",
+      "oneTitle": "Czy to wokal?",
+      "oneDescription": "{name} ma taką samą długość jak otwarty utwór.",
+      "replace": "Zastąp utwór",
+      "add": "Dodaj jako wokal"
+    },
     "createProjectPrompt": {
       "title": "Utworzyć projekt?",
       "description": "Trzymaj dźwięk i teksty razem w folderze projektu.",

@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "Er zijn geen liedschrijvers toegevoegd. Toch opslaan?"
     },
+    "missingSongwriters": {
+      "title": "Geen liedschrijvers toegevoegd",
+      "description": "Spicy Lyrics accepteert geen TTML-bestanden zonder liedschrijvers. Voeg er minstens één toe in de metadata voordat je instuurt.",
+      "exportAnyway": "Toch exporteren",
+      "goBack": "Ga terug"
+    },
     "newProject": {
       "title": "Nieuw project maken?",
       "description": "Je hebt niet-opgeslagen wijzigingen. Als je doorgaat, gaan ze verloren. Weet je zeker dat je een nieuw project wilt maken?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, one {# bestand is overgeslagen} other {# bestanden zijn overgeslagen}}: open één songtekstbestand, één nummer en de zang ervan.",
+    "whichIsVocals": {
+      "title": "Welk bestand is de zang?",
+      "description": "Het andere bestand wordt als nummer geladen.",
+      "oneTitle": "Is dit de zang?",
+      "oneDescription": "{name} is even lang als het geopende nummer.",
+      "replace": "Nummer vervangen",
+      "add": "Toevoegen als zang"
+    },
     "createProjectPrompt": {
       "title": "Een project aanmaken?",
       "description": "Bewaar de audio en songteksten bij elkaar in een projectmap.",

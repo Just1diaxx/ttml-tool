@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "Sangen har ingen sangskrivere. Gem alligevel?"
     },
+    "missingSongwriters": {
+      "title": "Ingen sangskrivere tilføjet",
+      "description": "Spicy Lyrics accepterer ikke TTML-filer uden sangskrivere. Tilføj mindst én i metadataene, før du indsender.",
+      "exportAnyway": "Eksportér alligevel",
+      "goBack": "Gå tilbage"
+    },
     "newProject": {
       "title": "Opret et nyt projekt?",
       "description": "Du har ændringer, der ikke er gemt. Hvis du fortsætter, går de tabt. Er du sikker på, at du vil oprette et nyt projekt?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, one {# fil blev udeladt} other {# filer blev udeladt}}: åbn én tekstfil, én sang og dens vokal.",
+    "whichIsVocals": {
+      "title": "Hvilken fil er vokalen?",
+      "description": "Den anden fil indlæses som sangen.",
+      "oneTitle": "Er dette vokalen?",
+      "oneDescription": "{name} er lige så lang som den åbne sang.",
+      "replace": "Erstat sangen",
+      "add": "Tilføj som vokal"
+    },
     "createProjectPrompt": {
       "title": "Opret et projekt?",
       "description": "Hold lyden og sangteksten sammen i en projektmappe.",

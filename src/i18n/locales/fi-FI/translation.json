@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "Kappaleelle ei ole lisätty lauluntekijöitä. Tallennetaanko silti?"
     },
+    "missingSongwriters": {
+      "title": "Lauluntekijöitä ei ole lisätty",
+      "description": "Spicy Lyrics ei hyväksy TTML-tiedostoja ilman lauluntekijöitä. Lisää vähintään yksi metatietoihin ennen lähettämistä.",
+      "exportAnyway": "Vie joka tapauksessa",
+      "goBack": "Palaa takaisin"
+    },
     "newProject": {
       "title": "Luodaanko uusi projekti?",
       "description": "Sinulla on tallentamattomia muutoksia. Jos jatkat, ne menetetään. Haluatko varmasti luoda uuden projektin?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, one {# tiedosto jätettiin pois} other {# tiedostoa jätettiin pois}}: avaa yksi sanoitustiedosto, yksi kappale ja sen laulu.",
+    "whichIsVocals": {
+      "title": "Kumpi tiedosto on laulu?",
+      "description": "Toinen tiedosto ladataan kappaleena.",
+      "oneTitle": "Onko tämä laulu?",
+      "oneDescription": "{name} on yhtä pitkä kuin avoin kappale.",
+      "replace": "Korvaa kappale",
+      "add": "Lisää lauluna"
+    },
     "createProjectPrompt": {
       "title": "Luodaanko projekti?",
       "description": "Säilytä ääni ja sanat yhdessä projektikansiossa.",

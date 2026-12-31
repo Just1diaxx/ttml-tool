@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "Skladba nemá uvedených autorov. Aj tak uložiť?"
     },
+    "missingSongwriters": {
+      "title": "Chýbajú autori skladby",
+      "description": "Spicy Lyrics neprijíma súbory TTML bez autorov skladby. Pred odoslaním pridajte do metadát aspoň jedného.",
+      "exportAnyway": "Exportovať aj tak",
+      "goBack": "Späť"
+    },
     "newProject": {
       "title": "Vytvoriť nový projekt?",
       "description": "Máte neuložené zmeny. Ak budete pokračovať, stratia sa. Naozaj chcete vytvoriť nový projekt?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, one {# súbor bol vynechaný} few {# súbory boli vynechané} many {# súboru bolo vynechaného} other {# súborov bolo vynechaných}}: otvorte jeden súbor s textom, jednu skladbu a jej vokály.",
+    "whichIsVocals": {
+      "title": "Ktorý súbor obsahuje vokály?",
+      "description": "Druhý súbor sa načíta ako skladba.",
+      "oneTitle": "Sú toto vokály?",
+      "oneDescription": "{name} má rovnakú dĺžku ako otvorená skladba.",
+      "replace": "Nahradiť skladbu",
+      "add": "Pridať ako vokály"
+    },
     "createProjectPrompt": {
       "title": "Vytvoriť projekt?",
       "description": "Majte zvuk a texty spolu v priečinku projektu.",

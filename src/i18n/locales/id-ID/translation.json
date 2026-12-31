@@ -368,6 +368,12 @@
     "noSongwriter": {
       "description": "Lagu ini belum memiliki penulis lagu. Tetap simpan?"
     },
+    "missingSongwriters": {
+      "title": "Penulis lagu belum ditambahkan",
+      "description": "Spicy Lyrics tidak menerima file TTML tanpa penulis lagu. Tambahkan setidaknya satu di metadata sebelum mengirim.",
+      "exportAnyway": "Tetap ekspor",
+      "goBack": "Kembali"
+    },
     "newProject": {
       "title": "Buat proyek baru?",
       "description": "Ada perubahan yang belum disimpan. Jika Anda melanjutkan, perubahan ini akan hilang. Yakin ingin membuat proyek baru?"
@@ -422,6 +428,14 @@
   },
   "dialog": {
     "openFilesIgnored": "{count, plural, other {# file dilewati}}: buka satu file lirik, satu lagu beserta vokalnya.",
+    "whichIsVocals": {
+      "title": "File mana yang berisi vokal?",
+      "description": "File lainnya dimuat sebagai lagu.",
+      "oneTitle": "Apakah ini vokalnya?",
+      "oneDescription": "Panjang {name} sama dengan lagu yang terbuka.",
+      "replace": "Ganti lagu",
+      "add": "Tambahkan sebagai vokal"
+    },
     "createProjectPrompt": {
       "title": "Buat proyek?",
       "description": "Simpan audio dan lirik bersama-sama dalam folder proyek.",
