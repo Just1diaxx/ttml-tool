@@ -14,11 +14,16 @@ import {
  * https://github.com/spicylyrics/ttml-tool/blob/main/LICENSE
  */
 
-import { Flex, Grid } from "@radix-ui/themes";
-import { useAtomValue } from "jotai";
+import { SparkleRegular } from "@fluentui/react-icons";
+import { Button, Flex, Grid } from "@radix-ui/themes";
+import { useAtomValue, useSetAtom } from "jotai";
 import { forwardRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionTooltip } from "$/components/ActionTooltip";
+import {
+	autoTimingDialogAtom,
+	canAutoTimeAtom,
+} from "$/modules/auto-timing/states";
 import { cmdToggleWordHighlight } from "$/modules/keyboard/commands";
 import { MENU_ACTIONS } from "$/modules/menu-actions/actions";
 import { RIBBON_ACTIONS } from "$/modules/menu-actions/ribbon-actions";
@@ -37,6 +42,8 @@ export const SyncModeRibbonBar = forwardRef<HTMLDivElement>((_props, ref) => {
 	const showWordRomanizationInput = useAtomValue(showWordRomanizationInputAtom);
 	const { t } = useTranslation();
 	const showAdvanced = useAtomValue(advancedRibbonControlsAtom);
+	const canAutoTime = useAtomValue(canAutoTimeAtom);
+	const openAutoTiming = useSetAtom(autoTimingDialogAtom);
 	const bgSyncLabel = t("ribbonBar.syncMode.bgLyricSync", "Background lines");
 	const previewPanelLabel = t(
 		"ribbonBar.editMode.previewPanel",
@@ -45,6 +52,25 @@ export const SyncModeRibbonBar = forwardRef<HTMLDivElement>((_props, ref) => {
 
 	return (
 		<RibbonFrame ref={ref} reserveControlRows={3}>
+			<RibbonSection label={t("autoTiming.section", "Automatic")}>
+				<ActionTooltip
+					label={t("autoTiming.title", "Auto-time lyrics")}
+					description={t(
+						"autoTiming.buttonDesc",
+						"Listens to the song and times the words for you.",
+					)}
+					shortcut={MENU_ACTIONS.autoTiming.command.atom}
+				>
+					<Button
+						variant="soft"
+						disabled={!canAutoTime}
+						onClick={() => openAutoTiming(true)}
+					>
+						<SparkleRegular aria-hidden />
+						{t("autoTiming.button", "Auto-time")}
+					</Button>
+				</ActionTooltip>
+			</RibbonSection>
 			<RibbonSection label={t("ribbonBar.syncMode.syncAdjustment", "Offsets")}>
 				<Grid
 					columns="max-content auto"

@@ -2,6 +2,7 @@ import { exec } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import react from "@vitejs/plugin-react";
 import jotaiDebugLabel from "jotai/babel/plugin-debug-label";
 import jotaiReactRefresh from "jotai/babel/plugin-react-refresh";
@@ -22,6 +23,16 @@ const kuromojiDictFiles = () =>
 	readdirSync(kuromojiDictDir).filter((name) => name.endsWith(".dat.gz"));
 /** The dictionary's licence (IPADIC asks for it with every copy) and kuromoji's. */
 const kuromojiNotices = ["NOTICE.md", "LICENSE-2.0.txt"];
+
+const onnxRuntimeDir = resolve(__dirname, "node_modules/onnxruntime-web/dist");
+const ONNX_RUNTIME_PATH = "onnx-runtime/runtime.wasm.gz";
+const packOnnxRuntime = () =>
+	gzipSync(
+		readFileSync(
+			resolve(onnxRuntimeDir, "ort-wasm-simd-threaded.asyncify.wasm"),
+		),
+		{ level: 9 },
+	);
 
 const plugins: Plugin[] = [
 	ConditionalCompile(),
@@ -106,6 +117,27 @@ const plugins: Plugin[] = [
 			}
 		},
 	},
+	{
+		// The runtime auto-timing listens with. Served packed, because unpacked
+		// it's over the 25 MiB the website's host accepts for one file; the
+		// worker unpacks it.
+		name: "onnx-runtime",
+		configureServer(server) {
+			let packed: Buffer | undefined;
+			server.middlewares.use(`/${ONNX_RUNTIME_PATH}`, (_req, res) => {
+				packed ??= packOnnxRuntime();
+				res.setHeader("Content-Type", "application/octet-stream");
+				res.end(packed);
+			});
+		},
+		generateBundle() {
+			this.emitFile({
+				type: "asset",
+				fileName: ONNX_RUNTIME_PATH,
+				source: packOnnxRuntime(),
+			});
+		},
+	},
 ];
 
 export default defineConfig({
@@ -130,7 +162,9 @@ export default defineConfig({
 	base: process.env.TAURI_ENV_PLATFORM ? "/" : "./",
 	clearScreen: false,
 	optimizeDeps: {
-		include: ["jotai"],
+		// Only a worker imports the last two, so Vite would find them on first
+		// use and reload the page.
+		include: ["jotai", "@huggingface/tokenizers", "onnxruntime-web/webgpu"],
 		exclude: ["url", "hangul-romanize"],
 	},
 	server: {
@@ -154,6 +188,9 @@ export default defineConfig({
 		alias: {
 			$: resolve(__dirname, "src"),
 			url: resolve(__dirname, "src/utils/url-shim.ts"),
+			// The build that takes its .wasm from outside. The default one makes
+			// Vite copy the unpacked file into the site as well.
+			"onnxruntime-web/webgpu": resolve(onnxRuntimeDir, "ort.webgpu.min.mjs"),
 		},
 		dedupe: ["react", "react-dom"],
 	},

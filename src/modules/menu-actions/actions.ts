@@ -1,5 +1,9 @@
 import { type Atom, atom, type createStore } from "jotai";
 import type { useTopMenuActions } from "$/components/TopMenu/useTopMenuActions";
+import {
+	autoTimingDialogAtom,
+	canAutoTimeAtom,
+} from "$/modules/auto-timing/states";
 import { editAsTextDialogAtom } from "$/modules/edit-as-text/states";
 import {
 	cmdAutoSegmentDialog,
@@ -389,6 +393,16 @@ export const MENU_ACTIONS = {
 	),
 
 	// Tools
+	autoTiming: defineAction(
+		"autoTiming",
+		"Tools",
+		[key("autoTiming.menu"), "Auto-time lyrics..."],
+		{
+			keywords: "automatic sync align whisper ai karaoke",
+			enabledAtom: canAutoTimeAtom,
+			run: ({ store }) => store.set(autoTimingDialogAtom, true),
+		},
+	),
 	autoSegment: {
 		command: cmdAutoSegmentDialog,
 		boundElsewhere: true,

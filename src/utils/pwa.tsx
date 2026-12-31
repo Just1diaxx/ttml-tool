@@ -1,3 +1,5 @@
+import { MODEL_CACHE } from "$/modules/auto-timing/logic/models";
+
 const isWebsite = !import.meta.env.TAURI_ENV_PLATFORM;
 
 const reloadPage = () => window.location.reload();
@@ -7,12 +9,16 @@ const reloadPage = () => window.location.reload();
  * ship an offline worker; old installs get a self-destroying sw.js on their
  * next update check, and this covers the page side.
  */
-async function removeServiceWorkers() {
+async function removeServiceWorkers({ keepModels = true } = {}) {
 	if (!("serviceWorker" in navigator)) return false;
-	const [registrations, cacheNames] = await Promise.all([
+	const [registrations, allCacheNames] = await Promise.all([
 		navigator.serviceWorker.getRegistrations(),
 		"caches" in window ? caches.keys() : Promise.resolve([]),
 	]);
+	// Not left over: the listening models, hundreds of megabytes each.
+	const cacheNames = allCacheNames.filter(
+		(cacheName) => !(keepModels && cacheName === MODEL_CACHE),
+	);
 	await Promise.all([
 		...registrations.map((registration) => registration.unregister()),
 		...cacheNames.map((cacheName) => caches.delete(cacheName)),
@@ -39,7 +45,7 @@ export async function clearWebsiteCache() {
 	if (!isWebsite || !("serviceWorker" in navigator)) {
 		return false;
 	}
-	await removeServiceWorkers();
+	await removeServiceWorkers({ keepModels: false });
 	reloadPage();
 	return true;
 }

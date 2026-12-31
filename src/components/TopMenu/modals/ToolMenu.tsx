@@ -23,6 +23,7 @@ const ToolMenuItems = () => {
 
 	return (
 		<>
+			{item(MENU_ACTIONS.autoTiming)}
 			<DropdownMenu.Sub>
 				<DropdownMenu.SubTrigger>
 					{t("topBar.menu.segmentationTools", "Segmentation tools")}

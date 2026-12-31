@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { ReportDialog } from "$/components/ReportProblem";
 import { LatencyTestDialog } from "$/modules/audio/modals/LatencyTest.tsx";
+import { AutoTimingDialog } from "$/modules/auto-timing/components/AutoTimingDialog.tsx";
 import { CommandPalette } from "$/modules/command-palette/CommandPalette.tsx";
 import { EditAsTextDialog } from "$/modules/edit-as-text/modals/EditAsTextDialog.tsx";
 import { UrbanDictionaryDialog } from "$/modules/lyric-editor/modals/UrbanDictionaryDialog.tsx";
@@ -57,6 +58,7 @@ export const Dialogs = () => {
 			</Suspense>
 			<AdvancedSegmentationDialog />
 			<AutoSegmentDialog />
+			<AutoTimingDialog />
 			<LearnedSplitsDialog />
 			<TimeShiftDialog />
 			<TimeStretchDialog />

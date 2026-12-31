@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MODEL_CACHE } from "$/modules/auto-timing/logic/models";
 
 const { clearWebsiteCache, forceWebsiteRefresh } = await import("./pwa");
 
@@ -45,6 +46,16 @@ describe("website service worker removal", () => {
 		expect(unregister).toHaveBeenCalledOnce();
 		expect(caches.delete).toHaveBeenCalledTimes(2);
 		expect(reload).toHaveBeenCalledOnce();
+	});
+
+	it("keeps downloaded listening models until the site's data is cleared", async () => {
+		vi.mocked(caches.keys).mockResolvedValue(["runtime", MODEL_CACHE]);
+
+		await forceWebsiteRefresh();
+		expect(vi.mocked(caches.delete).mock.calls).toEqual([["runtime"]]);
+
+		await clearWebsiteCache();
+		expect(caches.delete).toHaveBeenCalledWith(MODEL_CACHE);
 	});
 
 	it("does nothing when browser cache APIs are unavailable", async () => {
