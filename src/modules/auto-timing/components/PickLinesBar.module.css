@@ -1,0 +1,15 @@
+.bar {
+	flex-shrink: 0;
+	border-bottom: 1px solid var(--gray-a5);
+	background: var(--color-panel-solid);
+}
+
+.hint {
+	flex: 1;
+	min-width: 0;
+}
+
+.count {
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}

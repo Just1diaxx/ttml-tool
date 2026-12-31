@@ -38,6 +38,10 @@ export async function timeWordsInLines(
 ) {
 	const { duration } = listener;
 	for (const [i, line] of lines.entries()) {
+		if (line.context) {
+			onLine(i + 1);
+			continue;
+		}
 		const { words, start } = line;
 		const texts = textsOf(words);
 		// No one sings faster than about 24 letters a second: a next line sooner
@@ -310,6 +314,7 @@ export async function timeParts(
 	// Those languages are heard a character at a time, which says no more.
 	if (isDenseLanguage(listener.language)) return;
 	for (const [i, line] of lines.entries()) {
+		if (line.context) continue;
 		const words = mainWords(line);
 		// A background line is sung over another one, which is what would be heard.
 		if (line.backing || !words.some((word) => word.parts)) continue;

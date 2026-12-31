@@ -223,6 +223,12 @@ export async function timeSong(
 		fitLinesToWords(lines);
 		result.unsure = joined
 			.filter((line) => (line.heard ?? 0) < UNSURE_BELOW)
+			// A line can be left alone while the background sung with it is timed.
+			.flatMap((line) =>
+				line.context
+					? lines.filter((own) => own.row === line.row && !own.context)
+					: [line],
+			)
 			.map((line) => line.source);
 	}
 	if (result.outcome !== "checked") await timeParts(lines, listener);

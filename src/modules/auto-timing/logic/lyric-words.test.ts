@@ -222,6 +222,47 @@ describe("writing the times back", () => {
 		expect(lines.map(({ section }) => section)).toEqual(["chorus", undefined]);
 	});
 
+	it("writes only the wanted lines, with the others as context", () => {
+		const original = [
+			line("one"),
+			line("(two)", { isBG: true }),
+			timed(line("three"), 5000),
+		];
+		const wanted = new Set([original[1].id]);
+		const prepared = prepareLyrics(original, "plain", wanted);
+		expect(prepared.lines.map(({ row, context }) => [row, context])).toEqual([
+			[0, true],
+			[0, undefined],
+			[2, true],
+		]);
+		for (const item of prepared.lines)
+			Object.assign(item.words[0], { start: 1, end: 2 });
+		const result = applyTimedLines(
+			original,
+			original,
+			prepared,
+			prepared.lines,
+			false,
+		);
+		expect(result[0]).toBe(original[0]);
+		expect(result[1].startTime).toBe(1000);
+		expect(result[2]).toBe(original[2]);
+	});
+
+	it("leaves out context without the times a check needs", () => {
+		const original = [
+			timed(line("one"), 1000),
+			line("two"),
+			timed(line("three"), 5000),
+		];
+		const { lines } = prepareLyrics(
+			original,
+			"word",
+			new Set([original[0].id]),
+		);
+		expect(lines.map(({ source }) => source)).toEqual([0, 2]);
+	});
+
 	it("leaves lines edited or skipped meanwhile alone", () => {
 		const original = [
 			line("one"),

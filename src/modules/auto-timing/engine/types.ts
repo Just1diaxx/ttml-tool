@@ -29,6 +29,8 @@ export interface TimedLine {
 	/** The section it's in, like one of the choruses, where lyrics have them. */
 	section?: string;
 	backing: boolean;
+	/** Only here to help place the other lines: its own times aren't used. */
+	context?: boolean;
 	start: number;
 	end: number;
 	words: TimedWord[];

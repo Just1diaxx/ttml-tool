@@ -42,7 +42,7 @@ Background vocals sit under their line, duet parts move to the other side, just 
 
 | Also | What you get |
 | --- | --- |
-| **Auto-timing** | Listens to the song and times every word, or checks the timing you have. Works on your device. |
+| **Auto-timing** | Listens to the song and times every word, or only the lines you choose, or checks the timing you have. Works on your device. |
 | **Syllable splitting** | Engines for English, Polish, Spanish, French, German, Indonesian, Italian, Portuguese, Russian, Japanese and CJK. Your manual splits are remembered. |
 | **Romanization** | Japanese, Mandarin, Cantonese, Korean, Cyrillic and Greek, worked out on your device. |
 | **Sections** | Rename, move and reuse the timing of a `[Chorus]`. |

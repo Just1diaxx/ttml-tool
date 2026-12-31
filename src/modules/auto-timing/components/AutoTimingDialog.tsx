@@ -1,5 +1,5 @@
 import { Warning16Regular } from "@fluentui/react-icons";
-import { Button, Callout, Dialog, Flex, Text } from "@radix-ui/themes";
+import { Button, Callout, Dialog, Flex, Select, Text } from "@radix-ui/themes";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,18 +11,27 @@ import { audioTracksAtom } from "$/modules/audio/states";
 import { getLineDisplayNumbers } from "$/modules/lyric-editor/utils/line-numbers";
 import {
 	lyricLinesAtom,
+	previousToolModeAtom,
 	selectedLinesAtom,
 	selectedWordsAtom,
+	ToolMode,
+	toolModeAtom,
 } from "$/states/main";
 import type { LyricLine } from "$/types/ttml";
 import type { TimingLevel, TimingResult } from "../engine/types";
 import { guessLyricsLanguage, SONG_LANGUAGES } from "../logic/language";
 import {
+	hasIntro,
+	LINE_SCOPES,
+	type LineScope,
+	linesInScope,
+} from "../logic/line-scope";
+import {
 	applyTimedLines,
 	detectTimingLevel,
 	hasAnyTiming,
 	hasLetters,
-	hasLyricsToTime,
+	isUsable,
 	prepareLyrics,
 } from "../logic/lyric-words";
 import {
@@ -34,12 +43,16 @@ import {
 } from "../logic/models";
 import { overallProgress } from "../logic/progress";
 import { pickTrackToHear, toListeningAudio } from "../logic/song-audio";
-import { autoTimingDialogAtom, listeningModelAtom } from "../states";
+import {
+	type AutoTimingTask,
+	autoTimingDialogAtom,
+	autoTimingPickAtom,
+	listeningModelAtom,
+} from "../states";
 import { AutoTimingError, runAutoTiming } from "../worker/client";
 import type { AutoTimingFailure, AutoTimingProgress } from "../worker/protocol";
 import styles from "./AutoTimingDialog.module.css";
 
-type Task = "keep" | "all";
 /** A language code, or "auto". */
 type Language = string;
 
@@ -52,6 +65,17 @@ interface UnsureLine {
 interface Finished {
 	result: TimingResult;
 	unsure: UnsureLine[];
+	/** Whether some lines were left as they were. */
+	partial: boolean;
+}
+
+interface StartOptions {
+	/** Ids of the lines to time. */
+	wanted: ReadonlySet<string>;
+	level: TimingLevel;
+	language: Language;
+	model: ListeningModel;
+	build: ModelBuild;
 }
 
 type Phase =
@@ -98,7 +122,6 @@ const DialogBody = ({
 }) => {
 	const { t } = useTranslation();
 	const store = useStore();
-	const lines = useAtomValue(lyricLinesAtom).lyricLines;
 	const setSelectedLines = useSetAtom(selectedLinesAtom);
 	const setSelectedWords = useSetAtom(selectedWordsAtom);
 	const [phase, setPhase] = useState<Phase>({ name: "setup" });
@@ -106,12 +129,7 @@ const DialogBody = ({
 
 	useEffect(() => () => running.current?.abort(), []);
 
-	const start = async (options: {
-		level: TimingLevel;
-		language: Language;
-		model: ListeningModel;
-		build: ModelBuild;
-	}) => {
+	const start = async (options: StartOptions) => {
 		const tracks = store.get(audioTracksAtom);
 		const track = pickTrackToHear(tracks);
 		const buffer = track && tracks[track]?.buffer;
@@ -122,7 +140,7 @@ const DialogBody = ({
 		setPhase({ name: "running" });
 		try {
 			const original = store.get(lyricLinesAtom).lyricLines;
-			const prepared = prepareLyrics(original, options.level);
+			const prepared = prepareLyrics(original, options.level, options.wanted);
 			const result = await runAutoTiming(
 				{
 					model: options.model,
@@ -159,7 +177,13 @@ const DialogBody = ({
 			}
 			setPhase({
 				name: "finished",
-				finished: { result, unsure: unsureLines(original, result) },
+				finished: {
+					result,
+					unsure: unsureLines(original, result),
+					partial: original.some(
+						(line) => isUsable(line) && !options.wanted.has(line.id),
+					),
+				},
 			});
 		} catch (error) {
 			if (controller.signal.aborted) return;
@@ -184,6 +208,19 @@ const DialogBody = ({
 		onClose();
 	};
 
+	const pickLines = (choices: { task: AutoTimingTask; language: Language }) => {
+		const mode = store.get(toolModeAtom);
+		if (mode !== ToolMode.Edit) {
+			// Elsewhere the selected line is only where syncing goes on.
+			setSelectedLines(new Set());
+			store.set(previousToolModeAtom, mode);
+			store.set(toolModeAtom, ToolMode.Edit);
+		}
+		setSelectedWords(new Set());
+		store.set(autoTimingPickAtom, choices);
+		onClose();
+	};
+
 	return (
 		<>
 			<Dialog.Title>{t("autoTiming.title", "Auto-time lyrics")}</Dialog.Title>
@@ -196,9 +233,9 @@ const DialogBody = ({
 			{/* Kept mounted, so a failed run comes back to the same choices. */}
 			<div hidden={phase.name !== "setup"}>
 				<Setup
-					lines={lines}
 					failure={phase.name === "setup" ? phase.failure : undefined}
 					onStart={start}
+					onPickLines={pickLines}
 				/>
 			</div>
 			{phase.name === "running" && <Running progress={phase.progress} />}
@@ -230,31 +267,46 @@ function unsureLines(
 }
 
 const Setup = ({
-	lines,
 	failure,
 	onStart,
+	onPickLines,
 }: {
-	lines: readonly LyricLine[];
 	failure?: { reason: AutoTimingFailure; message: string };
-	onStart: (options: {
-		level: TimingLevel;
-		language: Language;
-		model: ListeningModel;
-		build: ModelBuild;
-	}) => void;
+	onStart: (options: StartOptions) => void;
+	onPickLines: (choices: { task: AutoTimingTask; language: Language }) => void;
 }) => {
 	const { t, i18n } = useTranslation();
 	const { loadAudio } = useLoadAudio();
 	const track = pickTrackToHear(useAtomValue(audioTracksAtom));
 	const [model, setModel] = useAtom(listeningModelAtom);
-	const [language, setLanguage] = useState<Language>("auto");
+	const lyrics = useAtomValue(lyricLinesAtom);
+	const selected = useAtomValue(selectedLinesAtom);
+	// Back from selecting lines in the editor, with the choices made before.
+	const [pick, setPick] = useAtom(autoTimingPickAtom);
+	const [scope, setScope] = useState<LineScope>(pick ? "selected" : "all");
+	const [language, setLanguage] = useState<Language>(pick?.language ?? "auto");
 	const [build, setBuild] = useState<ModelBuild>();
 	const [downloaded, setDownloaded] = useState<
 		Partial<Record<ListeningModel, boolean>>
 	>({});
-	const level = useMemo(() => detectTimingLevel(lines), [lines]);
-	const replaces = useMemo(() => hasAnyTiming(lines), [lines]);
-	const [task, setTask] = useState<Task>("keep");
+	const scopes = useMemo(
+		() =>
+			new Map(
+				LINE_SCOPES.map((value) => [
+					value,
+					linesInScope(value, lyrics, selected),
+				]),
+			),
+		[lyrics, selected],
+	);
+	const lines = scopes.get(scope) ?? [];
+	const total = scopes.get("all")?.length ?? 0;
+	const introKnown = useMemo(() => hasIntro(lyrics), [lyrics]);
+	const level = detectTimingLevel(lines);
+	const replaces = hasAnyTiming(lines);
+	const [task, setTask] = useState<AutoTimingTask>(pick?.task ?? "keep");
+
+	useEffect(() => setPick(null), [setPick]);
 
 	useEffect(() => {
 		let current = true;
@@ -339,17 +391,98 @@ const Setup = ({
 	const taskLabel = t("autoTiming.task", "What to do");
 	const modelLabel = t("autoTiming.model", "Listening model");
 	const languageLabel = t("autoTiming.language", "Song language");
-	const canStart = !!track && !!build && hasLyricsToTime(lines);
+	const scopeLabel = t("autoTiming.scope", "Lines to time");
+	const scopeNames: Record<LineScope, string> = {
+		all: t("autoTiming.scopeAll", "All lines, also timed ones"),
+		"all-except-intro": t(
+			"autoTiming.scopeAllNoIntro",
+			"All lines, except the intro",
+		),
+		main: t("autoTiming.scopeMain", "All main lines"),
+		"main-except-intro": t(
+			"autoTiming.scopeMainNoIntro",
+			"All main lines, except the intro",
+		),
+		untimed: t("autoTiming.scopeUntimed", "Untimed lines"),
+		"untimed-main": t("autoTiming.scopeUntimedMain", "Untimed main lines"),
+		"untimed-main-except-intro": t(
+			"autoTiming.scopeUntimedMainNoIntro",
+			"Untimed main lines, except the intro",
+		),
+		selected: t("autoTiming.scopeSelected", "Lines selected in the editor"),
+	};
+	const scopeItem = (value: LineScope) => (
+		<Select.Item
+			key={value}
+			value={value}
+			// Selecting lines comes after choosing to.
+			disabled={
+				value !== "selected" &&
+				(!scopes.get(value)?.length ||
+					(value.endsWith("except-intro") && !introKnown))
+			}
+		>
+			{scopeNames[value]}
+		</Select.Item>
+	);
+	const canStart = !!track && !!build && lines.length > 0;
 
 	return (
 		<>
 			<Flex direction="column" gap="4" mt="4">
+				<Flex direction="column" gap="2">
+					<Text size="2" weight="medium">
+						{scopeLabel}
+					</Text>
+					<Select.Root
+						value={scope}
+						onValueChange={(value) => setScope(value as LineScope)}
+					>
+						<Select.Trigger aria-label={scopeLabel} />
+						<Select.Content>
+							{LINE_SCOPES.filter((value) => /^(all|main)/.test(value)).map(
+								scopeItem,
+							)}
+							<Select.Separator />
+							{LINE_SCOPES.filter((value) => value.startsWith("untimed")).map(
+								scopeItem,
+							)}
+							<Select.Separator />
+							{scopeItem("selected")}
+						</Select.Content>
+					</Select.Root>
+					<Flex align="center" justify="between" gap="3">
+						<Text size="1" color="gray">
+							{t("autoTiming.scopeCount", "Lines chosen: {count} of {total}.", {
+								count: lines.length,
+								total,
+							})}
+							{lines.length > 0 &&
+								lines.length < total &&
+								` ${t("autoTiming.scopeRest", "The others stay as they are.")}`}
+							{!introKnown &&
+								scope !== "selected" &&
+								` ${t(
+									"autoTiming.scopeNoIntro",
+									"To leave out the intro, give its lines an Intro section first.",
+								)}`}
+						</Text>
+						{scope === "selected" && (
+							<Button
+								variant="soft"
+								onClick={() => onPickLines({ task, language })}
+							>
+								{t("autoTiming.pick", "Select lines")}
+							</Button>
+						)}
+					</Flex>
+				</Flex>
 				{level !== "plain" && (
 					<Flex direction="column" gap="2">
 						<Text size="2" weight="medium">
 							{taskLabel}
 						</Text>
-						<ChoiceList<Task>
+						<ChoiceList<AutoTimingTask>
 							label={taskLabel}
 							value={task}
 							onValueChange={setTask}
@@ -480,6 +613,7 @@ const Setup = ({
 					onClick={() => {
 						if (build)
 							onStart({
+								wanted: new Set(lines.map((line) => line.id)),
 								level: task === "all" ? "plain" : level,
 								language,
 								model,
@@ -552,7 +686,7 @@ const Running = ({ progress }: { progress?: AutoTimingProgress }) => {
 };
 
 const Results = ({
-	finished: { result, unsure },
+	finished: { result, unsure, partial },
 	onSelectUnsure,
 	onClose,
 }: {
@@ -572,6 +706,8 @@ const Results = ({
 				"autoTiming.doneMismatch",
 				"The timing doesn't fit this song, and too little was understood to correct it. Nothing was changed.",
 			);
+		if (partial && result.outcome !== "checked")
+			return t("autoTiming.doneChosen", "The lines you chose are timed.");
 		if (result.outcome === "timed")
 			return t("autoTiming.doneTimed", "Every word is timed.");
 		if (result.outcome === "words-timed")

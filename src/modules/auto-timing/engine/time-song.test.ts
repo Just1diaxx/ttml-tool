@@ -153,6 +153,31 @@ describe("timing plain lyrics", () => {
 	});
 });
 
+describe("timing only some lines", () => {
+	it("listens closely only to those", async () => {
+		const lines = timedLines();
+		for (const line of lines) if (line.source !== 3) line.context = true;
+		const force = vi.fn<SongListener["force"]>(async () => null);
+		await timeSong("line", lines, listenerFor(everythingHeard(), { force }));
+		expect(force).toHaveBeenCalledOnce();
+		expect(force.mock.calls[0][0]).toEqual(SONG[3].split(" "));
+	});
+
+	it("names only those as unsure, also a background line on its own", async () => {
+		const missing = new Set([...SONG[4].split(" "), ...SONG[7].split(" ")]);
+		const heard = everythingHeard().filter((word) => !missing.has(word.text));
+		const lines = makeLines();
+		for (const line of lines) line.context = true;
+		lines.splice(5, 0, {
+			...makeLine("(ooh yeah)", SONG.length),
+			row: 4,
+			backing: true,
+		});
+		const result = await timeSong("plain", lines, listenerFor(heard));
+		expect(result.unsure).toEqual([SONG.length]);
+	});
+});
+
 describe("timing syllables", () => {
 	it("listens for them only in lines that are split", async () => {
 		const lines = makeLines();

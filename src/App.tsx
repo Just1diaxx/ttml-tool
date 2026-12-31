@@ -33,6 +33,7 @@ import { platform, version } from "@tauri-apps/plugin-os";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import {
+	Fragment,
 	Suspense,
 	useEffect,
 	useLayoutEffect,
@@ -45,6 +46,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import { useTranslation } from "react-i18next";
 import { Bounce, cssTransition, ToastContainer, toast } from "react-toastify";
 import semverGt from "semver/functions/gt";
+import { PickLinesBar } from "$/modules/auto-timing/components/PickLinesBar";
 import { DidYouKnowHints } from "$/modules/did-you-know/DidYouKnowHints";
 import {
 	googleFontFromStack,
@@ -676,7 +678,12 @@ function App() {
 										</Box>
 									);
 
-									return editorContent;
+									return (
+										<Fragment key="editor">
+											<PickLinesBar />
+											{editorContent}
+										</Fragment>
+									);
 								}
 								if (id === "audio-controls") {
 									return (

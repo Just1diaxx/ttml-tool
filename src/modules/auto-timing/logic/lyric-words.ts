@@ -110,18 +110,23 @@ export function splitUnsplitWords(line: LyricLine): LyricLine {
 	return changed ? { ...line, words } : line;
 }
 
-const isUsable = (line: LyricLine) =>
+/** A line with words that isn't skipped when syncing. */
+export const isUsable = (line: LyricLine) =>
 	!line.ignoreSync && line.words.some(isSung);
 
 /** What the lyrics already carry; anything untimed means starting over. */
 export function detectTimingLevel(lines: readonly LyricLine[]): TimingLevel {
 	const usable = lines.filter(isUsable);
 	if (usable.length === 0) return "plain";
-	const wordTimed = usable.every(
-		(line) => !line.isLineSynced && line.words.filter(isSung).every(isTimed),
-	);
-	if (wordTimed) return "word";
-	return usable.every(isTimed) ? "line" : "plain";
+	if (usable.every((line) => carries(line, "word"))) return "word";
+	return usable.every((line) => carries(line, "line")) ? "line" : "plain";
+}
+
+/** Whether a line has the times that a level builds on. */
+function carries(line: LyricLine, level: TimingLevel): boolean {
+	if (level === "plain") return true;
+	if (level === "line") return isTimed(line);
+	return !line.isLineSynced && line.words.filter(isSung).every(isTimed);
 }
 
 /** Whether any line or word would lose a time when starting over. */
@@ -143,9 +148,14 @@ export interface PreparedLyrics {
 const lineText = (line: LyricLine) =>
 	line.words.map((word) => word.word).join("");
 
+/**
+ * Reads the lyrics for the engine. With `wanted`, only the lines with those ids
+ * are timed; the others go along as context, if they have what `level` needs.
+ */
 export function prepareLyrics(
 	original: readonly LyricLine[],
 	level: TimingLevel,
+	wanted?: ReadonlySet<string>,
 ): PreparedLyrics {
 	const documentLines = original.map((line) =>
 		isUsable(line) ? splitUnsplitWords(line) : line,
@@ -159,6 +169,8 @@ export function prepareLyrics(
 		// else is lines of its own.
 		if (!line.isBG) mainAbove = true;
 		if (!line.isBG || !mainAbove) row = source;
+		const context = wanted !== undefined && !wanted.has(line.id);
+		if (context && !carries(line, level)) return;
 		const editor = editorSpans(line);
 		const words = sungWords(lineText(line)).map((span): TimedWord => {
 			const parts = partsOf(span, editor);
@@ -176,6 +188,7 @@ export function prepareLyrics(
 			source,
 			section: line.sectionId,
 			backing: line.isBG,
+			...(context && { context }),
 			start: 0,
 			end: 0,
 			words,
@@ -350,6 +363,7 @@ export function applyTimedLines(
 ): LyricLine[] {
 	const results = new Map<LyricLine, LyricLine>();
 	for (const line of timed) {
+		if (line.context) continue;
 		const source = original[line.source];
 		const split = prepared.documentLines[line.source];
 		results.set(
